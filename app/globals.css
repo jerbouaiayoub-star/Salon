@@ -1,26 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Chic Beauty Salon Color Palette */
+  --cream: #FAF7F2;
+  --charcoal: #111111;
+  --gold: #C9A66B;
+  --rose-gold: #D4A6A0;
+  --soft-gray: #E8E4DF;
+  --light-gold: #E5D5B7;
+  
+  --background: var(--cream);
+  --foreground: var(--charcoal);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-montserrat);
+  --font-serif: var(--font-playfair);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-montserrat), sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+/* Elegant heading styles */
+h1, h2, h3 {
+  font-family: var(--font-playfair), serif;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Smooth transitions for luxury feel */
+* {
+  transition: all 0.3s ease;
 }

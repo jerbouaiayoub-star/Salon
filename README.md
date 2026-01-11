@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📅 Appointment Booking SaaS
 
-## Getting Started
+A minimal, clean, and easy-to-understand appointment booking system built for small businesses like barbers, coaches, and gyms.
 
-First, run the development server:
+## ✨ Features
+
+- **Public Booking Page**: Customers can book appointments by selecting date, time, and entering their details
+- **Admin Dashboard**: Protected admin area to view and manage all bookings
+- **Secure Authentication**: Email/password login powered by Supabase Auth
+- **Modern UI**: Clean and responsive design with Tailwind CSS
+- **Type-Safe**: Built with TypeScript for better code quality
+
+## 🛠️ Tech Stack
+
+- **Next.js 14** (App Router)
+- **TypeScript**
+- **Tailwind CSS**
+- **Supabase** (Database + Auth)
+
+## 🚀 Quick Start
+
+See [SETUP.md](./SETUP.md) for detailed setup instructions.
 
 ```bash
+# 1. Install dependencies
+npm install
+
+# 2. Set up your .env.local file with Supabase credentials
+# (See SETUP.md for details)
+
+# 3. Run the development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to see your app!
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📸 Screenshots
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Public Booking Page
+Clean and intuitive interface for customers to book appointments.
 
-## Learn More
+### Admin Dashboard
+Simple table view of all bookings with delete functionality.
 
-To learn more about Next.js, take a look at the following resources:
+## 📖 Documentation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [Setup Guide](./SETUP.md) - Complete setup instructions
+- [Database Schema](./database-schema.sql) - SQL to create the bookings table
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🎯 Project Structure
 
-## Deploy on Vercel
+```
+booking-saas/
+├── app/                  # Next.js App Router pages
+│   ├── page.tsx         # Public booking page
+│   └── admin/           # Admin pages
+├── lib/                 # Utility functions
+│   ├── supabase.ts     # Supabase client
+│   ├── types.ts        # TypeScript types
+│   └── bookings.ts     # Database queries
+└── middleware.ts       # Route protection
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🔐 Security
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Environment variables are never committed to git
+- Row Level Security (RLS) enabled in Supabase
+- Admin routes protected by authentication
+- Supabase handles all auth securely
+
+## 🚢 Deploy to Production
+
+This app is ready to deploy to [Vercel](https://vercel.com) in just a few clicks:
+
+1. Push to GitHub
+2. Import to Vercel
+3. Add environment variables
+4. Deploy!
+
+See [SETUP.md](./SETUP.md) for detailed deployment instructions.
+
+## 💡 Future Enhancements
+
+Some ideas to extend this app:
+- Email notifications for new bookings
+- Calendar view for admin
+- Service type selection
+- Multiple time zones support
+- Booking cancellation feature
+- Customer dashboard to manage their bookings
+
+## 📝 License
+
+MIT License - feel free to use this for your own projects!
+
+## 🤝 Contributing
+
+This is a beginner-friendly learning project. Feel free to fork and customize it for your needs!
+
+---
+
+Built with ❤️ as a learning project for building full-stack SaaS applications.
