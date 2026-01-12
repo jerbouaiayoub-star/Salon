@@ -12,6 +12,7 @@ export default function AdminDashboard() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [sending, setSending] = useState<string | null>(null);
   const router = useRouter();
 
   // Check if user is authenticated
@@ -56,6 +57,44 @@ export default function AdminDashboard() {
       alert('Failed to delete booking');
     } finally {
       setDeleting(null);
+    }
+  };
+
+  // Handle send reminder
+  const handleSendReminder = async (booking: Booking) => {
+    setSending(booking.id);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      const response = await fetch('/api/send-reminder', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session?.access_token}`,
+        },
+        body: JSON.stringify({
+          bookingId: booking.id,
+          name: booking.name,
+          email: booking.email,
+          date: booking.date,
+          time: booking.time,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert(`✅ Reminder sent to ${booking.name}!`);
+      } else if (data.instructions) {
+        alert(`⚠️ ${data.error}\n\n${data.instructions}`);
+      } else {
+        alert(`❌ Failed to send reminder: ${data.error}`);
+      }
+    } catch (error) {
+      console.error('Error sending reminder:', error);
+      alert('❌ Failed to send reminder');
+    } finally {
+      setSending(null);
     }
   };
 
@@ -105,26 +144,49 @@ export default function AdminDashboard() {
               Manage client appointments
             </p>
           </div>
-          <button
-            onClick={handleLogout}
-            className="px-6 py-3 rounded-xl font-medium uppercase tracking-[2px] text-xs transition-all"
-            style={{
-              background: '#FFFFFF',
-              color: '#111111',
-              border: '1.5px solid #E8E4DF',
-              fontFamily: "'Montserrat', sans-serif"
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = '#C9A66B';
-              e.currentTarget.style.color = '#C9A66B';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = '#E8E4DF';
-              e.currentTarget.style.color = '#111111';
-            }}
-          >
-            Sign Out
-          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={() => router.push('/admin/analytics')}
+              className="px-6 py-3 rounded-xl font-medium uppercase tracking-[2px] text-xs transition-all"
+              style={{
+                background: 'linear-gradient(135deg, #C9A66B 0%, #E5D5B7 100%)',
+                color: '#FFFFFF',
+                border: 'none',
+                fontFamily: "'Montserrat', sans-serif",
+                boxShadow: '0 2px 10px rgba(201, 166, 107, 0.25)'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 4px 15px rgba(201, 166, 107, 0.35)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 10px rgba(201, 166, 107, 0.25)';
+              }}
+            >
+              📊 Analytics
+            </button>
+            <button
+              onClick={handleLogout}
+              className="px-6 py-3 rounded-xl font-medium uppercase tracking-[2px] text-xs transition-all"
+              style={{
+                background: '#FFFFFF',
+                color: '#111111',
+                border: '1.5px solid #E8E4DF',
+                fontFamily: "'Montserrat', sans-serif"
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = '#C9A66B';
+                e.currentTarget.style.color = '#C9A66B';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = '#E8E4DF';
+                e.currentTarget.style.color = '#111111';
+              }}
+            >
+              Sign Out
+            </button>
+          </div>
         </div>
       </header>
 
@@ -241,21 +303,38 @@ export default function AdminDashboard() {
                         </div>
                       </td>
                       <td className="px-6 py-6 whitespace-nowrap">
-                        <button
-                          onClick={() => handleDelete(booking.id)}
-                          disabled={deleting === booking.id}
-                          className="text-xs font-medium uppercase tracking-[1px] px-4 py-2 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                          style={{
-                            color: '#999',
-                            border: '1px solid #E8E4DF',
-                            background: 'white',
-                            fontFamily: "'Montserrat', sans-serif"
-                          }}
-                          onMouseEnter={(e) => !deleting && (e.currentTarget.style.borderColor = '#E8B4B4', e.currentTarget.style.color = '#DC2626')}
-                          onMouseLeave={(e) => !deleting && (e.currentTarget.style.borderColor = '#E8E4DF', e.currentTarget.style.color = '#999')}
-                        >
-                          {deleting === booking.id ? 'Removing...' : 'Remove'}
-                        </button>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => handleSendReminder(booking)}
+                            disabled={sending === booking.id}
+                            className="text-xs font-medium uppercase tracking-[1px] px-4 py-2 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            style={{
+                              color: '#C9A66B',
+                              border: '1px solid #C9A66B',
+                              background: 'white',
+                              fontFamily: "'Montserrat', sans-serif"
+                            }}
+                            onMouseEnter={(e) => !sending && (e.currentTarget.style.background = '#C9A66B', e.currentTarget.style.color = 'white')}
+                            onMouseLeave={(e) => !sending && (e.currentTarget.style.background = 'white', e.currentTarget.style.color = '#C9A66B')}
+                          >
+                            {sending === booking.id ? '✉️...' : '✉️ Remind'}
+                          </button>
+                          <button
+                            onClick={() => handleDelete(booking.id)}
+                            disabled={deleting === booking.id}
+                            className="text-xs font-medium uppercase tracking-[1px] px-4 py-2 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            style={{
+                              color: '#999',
+                              border: '1px solid #E8E4DF',
+                              background: 'white',
+                              fontFamily: "'Montserrat', sans-serif"
+                            }}
+                            onMouseEnter={(e) => !deleting && (e.currentTarget.style.borderColor = '#E8B4B4', e.currentTarget.style.color = '#DC2626')}
+                            onMouseLeave={(e) => !deleting && (e.currentTarget.style.borderColor = '#E8E4DF', e.currentTarget.style.color = '#999')}
+                          >
+                            {deleting === booking.id ? 'Removing...' : 'Remove'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
